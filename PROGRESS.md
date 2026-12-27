@@ -51,3 +51,5 @@ Send the Step 5 instruction
 
 ## Next step
 Step 5: User registration, login and authentication
+
+GitHub: https://github.com/Likitha0405/content-automation-rag (public), pushed 27-12-2026
