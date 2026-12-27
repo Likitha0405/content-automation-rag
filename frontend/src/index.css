@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F5F2EA;
+  --color-parchment: #EAE5D9;
+  --color-paper: #FBFAF6;
+  --color-ink: #242522;
+  --color-orange: #C45B35;
+  --color-orange-dark: #A84A28;
+  --color-olive: #777D5B;
+  --color-olive-dark: #5C6145;
+  --color-line: #D6D0C4;
+  --color-field: #8A8478;
+
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-ivory text-ink font-sans antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-orange-dark);
+  outline-offset: 2px;
+}

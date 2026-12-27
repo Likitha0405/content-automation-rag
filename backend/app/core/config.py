@@ -1,0 +1,36 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# config.py is in backend/app/core, so parents[2] is the backend folder
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    """Application settings, read from environment variables and .env."""
+
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "Content Automation API"
+    app_version: str = "0.1.0"
+    environment: str = "development"
+    debug: bool = False
+    api_v1_prefix: str = "/api/v1"
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Placeholders for later steps
+    database_url: SecretStr = SecretStr("")
+    gemini_api_key: SecretStr = SecretStr("")
+    anthropic_api_key: SecretStr = SecretStr("")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Create the settings once and reuse them."""
+    return Settings()
