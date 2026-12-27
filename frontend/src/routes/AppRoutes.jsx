@@ -14,6 +14,7 @@ import Analytics from '../pages/Analytics'
 import Insights from '../pages/Insights'
 import Settings from '../pages/Settings'
 import SystemStatus from '../pages/SystemStatus'
+import { ProtectedRoute, GuestRoute } from './Guards'
 
 const pages = {
   '/': <Dashboard />, '/generate': <Studio />, '/knowledge': <Knowledge />,
@@ -24,15 +25,19 @@ const pages = {
 
 export default function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-            <Route path="/system-status" element={<SystemStatus />} />
-      <Route element={<AppLayout />}>
-        {navigation.map(({ path, label }) => (
-          <Route key={path} path={path} element={pages[path] ?? <Placeholder title={label} />} />
-        ))}
-        <Route path="*" element={<Placeholder title="Page not found" />} />
+        <Routes>
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
+      <Route path="/system-status" element={<SystemStatus />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          {navigation.map(({ path, label }) => (
+            <Route key={path} path={path} element={pages[path] ?? <Placeholder title={label} />} />
+          ))}
+          <Route path="*" element={<Placeholder title="Page not found" />} />
+        </Route>
       </Route>
     </Routes>
   )

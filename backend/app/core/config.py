@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     database_url: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     anthropic_api_key: SecretStr = SecretStr("")
+    jwt_secret_key: SecretStr = SecretStr("")
+    access_token_expire_minutes: int = 30
+    cookie_secure: bool = False  # must be true in production (HTTPS)
 
 
 @lru_cache

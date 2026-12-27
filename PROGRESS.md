@@ -1,55 +1,50 @@
 # PROJECT PROGRESS REPORT
 Date: 27-12-2026
+GitHub: https://github.com/Likitha0405/content-automation-rag (public)
 
 ## Current step
-Step 4: Frontend, backend and database integration (complete)
-Steps 1, 2 and 3 complete.
+Step 5: Registration, login and authentication (complete)
+Steps 1-4 complete.
 
 ## Status
-- Backend: working
-- Frontend: working
-- Database: connected (Neon, pgvector 0.8.7)
-- API integration: React -> FastAPI -> Neon verified
+- User model: working (users + user_profiles, unique email)
+- Registration API: working
+- Login API: working
+- Password hashing: Argon2id
+- JWT: HttpOnly SameSite=Lax cookie, 30 minute expiry
+- Protected routes: working
+- Profile API (/api/v1/auth/me): working
+- Logout: working
+- Migrations: none needed (alembic check was clean)
 
 ## Files created
-Backend:
-- app/api/v1/health.py, app/api/v1/test_records.py
-- app/models/test_record.py, app/schemas/test_record.py
-- migrations/versions/..._add_integration_test_records.py
-Frontend:
-- src/pages/SystemStatus.jsx, src/components/DatabaseTest.jsx
-- src/services/testRecordService.js
+Backend: app/core/security.py, app/schemas/auth.py,
+app/services/auth_service.py, app/api/dependencies.py,
+app/api/v1/auth.py, scripts/test_security.py
+Frontend: src/services/authService.js, src/utils/errors.js,
+src/context/AuthContext.jsx, src/routes/Guards.jsx
 
 ## Files modified
-- backend: app/main.py, app/models/__init__.py
-- frontend: .env, .env.example, src/services/systemService.js,
-  src/routes/AppRoutes.jsx
-
-## Dependencies installed
-None new
+Backend: config.py, main.py, .env, .env.example, requirements.txt
+Frontend: vite.config.js, .env, .env.example, App.jsx, AppRoutes.jsx,
+Navbar.jsx, Login.jsx, Register.jsx
 
 ## Tests passed
-- /api/v1/health, /api/v1/health/database, /api/v1/status
-- CORS header for http://localhost:5173
-- Status page shows Working, and Failed when backend is stopped
-- Save and read from Swagger and React; records remain after refresh
-- Empty message rejected
+Register, duplicate email, correct and wrong password, /me with and
+without login, fake token, expired token, logout, protected and guest
+routes, session after refresh, hashes in Neon
 
 ## Known issues and limits
-- Database-down case (503) not tested
-- Occasional DNS failure reaching Neon (seen twice)
-- Test endpoints exist only when DEBUG=true; no login protection yet
-- Other app pages still use sample data
-
-## Pending
-- Git commit, after checking .env files are ignored
-- Before deployment: DEBUG=false and production CORS origins
-- Test table can be removed later with a migration
+- No limit on repeated login attempts
+- Logout does not revoke a copied token before it expires
+- Registration reveals that an email is already registered
+- /system-status and test-record endpoints are not protected (development only)
+- Disabled-account rejection not tested
+- Other pages still use sample data
+- Production needs COOKIE_SECURE=true, DEBUG=false and same-site hosting
 
 ## Exact next action
-Send the Step 5 instruction
+Send the Step 6 instruction
 
 ## Next step
-Step 5: User registration, login and authentication
-
-GitHub: https://github.com/Likitha0405/content-automation-rag (public), pushed 27-12-2026
+Step 6: User management and authorization (roles)
