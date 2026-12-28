@@ -5,7 +5,6 @@ import Dashboard from '../pages/Dashboard'
 import Studio from '../pages/Studio'
 import Login from '../pages/Login'
 import Register from '../pages/Register'
-import { navigation } from './navigation'
 import Knowledge from '../pages/Knowledge'
 import Accounts from '../pages/Accounts'
 import Content from '../pages/Content'
@@ -13,19 +12,21 @@ import Calendar from '../pages/Calendar'
 import Analytics from '../pages/Analytics'
 import Insights from '../pages/Insights'
 import Settings from '../pages/Settings'
+import Users from '../pages/Users'
 import SystemStatus from '../pages/SystemStatus'
-import { ProtectedRoute, GuestRoute } from './Guards'
+import { ProtectedRoute, GuestRoute, RequirePermission } from './Guards'
+import { navigation } from './navigation'
 
 const pages = {
   '/': <Dashboard />, '/generate': <Studio />, '/knowledge': <Knowledge />,
   '/accounts': <Accounts />, '/content': <Content />,
   '/calendar': <Calendar />, '/analytics': <Analytics />,
-  '/insights': <Insights />, '/settings': <Settings />,
+  '/insights': <Insights />, '/settings': <Settings />, '/users': <Users />,
 }
 
 export default function AppRoutes() {
   return (
-        <Routes>
+    <Routes>
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -33,8 +34,12 @@ export default function AppRoutes() {
       <Route path="/system-status" element={<SystemStatus />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          {navigation.map(({ path, label }) => (
-            <Route key={path} path={path} element={pages[path] ?? <Placeholder title={label} />} />
+          {navigation.map(({ path, label, permission }) => (
+            <Route key={path} path={path} element={
+              <RequirePermission permission={permission}>
+                {pages[path] ?? <Placeholder title={label} />}
+              </RequirePermission>
+            } />
           ))}
           <Route path="*" element={<Placeholder title="Page not found" />} />
         </Route>

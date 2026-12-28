@@ -1,8 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { navigation } from '../routes/navigation'
+import { useAuth } from '../context/AuthContext'
 
 export default function Sidebar({ open, onClose }) {
+  const { user } = useAuth()
+  const visible = navigation.filter((item) => !item.permission || user.permissions.includes(item.permission))
+
   return (
     <aside className={`fixed inset-y-0 left-0 z-20 w-56 overflow-y-auto border-r border-line bg-parchment p-4 transition-all md:visible md:translate-x-0 ${open ? 'translate-x-0' : 'invisible -translate-x-full'}`}>
       <div className="mb-8 flex items-center justify-between">
@@ -12,7 +16,7 @@ export default function Sidebar({ open, onClose }) {
         </button>
       </div>
       <nav className="space-y-1">
-        {navigation.map(({ path, label, icon: Icon }) => (
+        {visible.map(({ path, label, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}

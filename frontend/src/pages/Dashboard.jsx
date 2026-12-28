@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { stats, engagement, recent, upcoming, documents } from '../utils/sampleData'
+import { useAuth } from '../context/AuthContext'
 
 function Section({ title, children }) {
   return (
@@ -25,19 +26,27 @@ function List({ items }) {
 }
 
 export default function Dashboard() {
+  const { user } = useAuth()
+  const canWrite = user.permissions.includes('content:write')
+  const visiblePosts = recent.filter((p) => canWrite || p.status === 'Published')
+
   return (
     <div className="max-w-6xl space-y-10">
       <header>
-        <h1 className="font-serif text-4xl md:text-5xl">What will you publish next?</h1>
+        <h1 className="font-serif text-4xl md:text-5xl">
+          {canWrite ? 'What will you publish next?' : 'What has been published'}
+        </h1>
         <p className="mt-3 text-olive-dark">All figures and posts on this page are sample data.</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link to="/generate" className="rounded bg-orange-dark px-5 py-2.5 font-semibold text-white hover:bg-ink">
-            Write a post
-          </Link>
-          <Link to="/knowledge" className="rounded border border-ink px-5 py-2.5 font-semibold hover:bg-parchment">
-            Add a document
-          </Link>
-        </div>
+        {canWrite && (
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/generate" className="rounded bg-orange-dark px-5 py-2.5 font-semibold text-white hover:bg-ink">
+              Write a post
+            </Link>
+            <Link to="/knowledge" className="rounded border border-ink px-5 py-2.5 font-semibold hover:bg-parchment">
+              Add a document
+            </Link>
+          </div>
+        )}
       </header>
 
       <dl className="grid grid-cols-2 gap-6 border-y border-line py-6 lg:grid-cols-4">
@@ -62,17 +71,21 @@ export default function Dashboard() {
           </div>
         </Section>
 
-        <Section title="Coming up">
-          <List items={upcoming.map((p) => ({ title: p.title, detail: `${p.date}, ${p.platform}` }))} />
-        </Section>
+        {canWrite && (
+          <Section title="Coming up">
+            <List items={upcoming.map((p) => ({ title: p.title, detail: `${p.date}, ${p.platform}` }))} />
+          </Section>
+        )}
 
         <Section title="Recent content">
-          <List items={recent.map((p) => ({ title: p.title, detail: `${p.platform}, ${p.status}` }))} />
+          <List items={visiblePosts.map((p) => ({ title: p.title, detail: `${p.platform}, ${p.status}` }))} />
         </Section>
 
-        <Section title="Knowledge base">
-          <List items={documents.map((d) => ({ title: d.name, detail: d.note }))} />
-        </Section>
+        {canWrite && (
+          <Section title="Knowledge base">
+            <List items={documents.map((d) => ({ title: d.name, detail: d.note }))} />
+          </Section>
+        )}
       </div>
     </div>
   )

@@ -14,7 +14,7 @@ class Team(RecordMixin, Base):
 
 class User(RecordMixin, Base):
     __tablename__ = "users"
-    __table_args__ = (allowed("role", "admin", "editor", "approver"),)
+    __table_args__ = (allowed("role", "admin", "editor", "viewer"),)
 
     team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), index=True)
     email: Mapped[str] = mapped_column(String(255), unique=True)

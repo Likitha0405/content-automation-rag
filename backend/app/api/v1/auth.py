@@ -8,17 +8,20 @@ from app.core.security import create_access_token
 from app.models import User
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
 from app.services import auth_service
+from app.core.permissions import ROLE_PERMISSIONS
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 def to_response(user: User) -> UserResponse:
     return UserResponse(
+        permissions=sorted(ROLE_PERMISSIONS.get(user.role, set())),
         id=user.id,
         full_name=user.profile.full_name if user.profile else "",
         email=user.email,
         role=user.role,
         created_at=user.created_at,
+        is_active=user.is_active
     )
 
 

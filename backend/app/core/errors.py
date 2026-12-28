@@ -31,7 +31,14 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     ]
     return error_response(422, "Validation failed", details)
 
+class ServiceError(Exception):
+    def __init__(self, status_code: int, message: str):
+        self.status_code = status_code
+        self.message = message
 
+
+async def service_error_handler(request: Request, exc: ServiceError):
+    return error_response(exc.status_code, exc.message)
 async def unexpected_error_handler(request: Request, exc: Exception):
     """Any bug we did not anticipate."""
     logger.error("Unhandled error on %s", request.url.path, exc_info=exc)
@@ -39,6 +46,7 @@ async def unexpected_error_handler(request: Request, exc: Exception):
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(ServiceError, service_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(Exception, unexpected_error_handler)

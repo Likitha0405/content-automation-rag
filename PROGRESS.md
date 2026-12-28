@@ -1,50 +1,49 @@
 # PROJECT PROGRESS REPORT
-Date: 27-12-2026
+Date: 28-12-2026
 GitHub: https://github.com/Likitha0405/content-automation-rag (public)
 
 ## Current step
-Step 5: Registration, login and authentication (complete)
-Steps 1-4 complete.
+Step 6: User management and role-based authorization (complete)
+Steps 1-5 complete.
 
 ## Status
-- User model: working (users + user_profiles, unique email)
-- Registration API: working
-- Login API: working
-- Password hashing: Argon2id
-- JWT: HttpOnly SameSite=Lax cookie, 30 minute expiry
-- Protected routes: working
-- Profile API (/api/v1/auth/me): working
-- Logout: working
-- Migrations: none needed (alembic check was clean)
+- Roles: admin, editor, viewer (stored in users.role)
+- Admin: manages users in own workspace only
+- Editor and Viewer: navigation restrictions working
+- User management APIs: working
+- Users page and protected navigation: working
+- Migration 397cc747c469 applied (viewer role, audit_logs table)
 
 ## Files created
-Backend: app/core/security.py, app/schemas/auth.py,
-app/services/auth_service.py, app/api/dependencies.py,
-app/api/v1/auth.py, scripts/test_security.py
-Frontend: src/services/authService.js, src/utils/errors.js,
-src/context/AuthContext.jsx, src/routes/Guards.jsx
+Backend: app/core/permissions.py, app/models/audit.py,
+app/schemas/user.py, app/services/user_service.py,
+app/api/v1/users.py, scripts/test_users.py, new migration
+Frontend: src/pages/Users.jsx, src/services/userService.js
 
 ## Files modified
-Backend: config.py, main.py, .env, .env.example, requirements.txt
-Frontend: vite.config.js, .env, .env.example, App.jsx, AppRoutes.jsx,
-Navbar.jsx, Login.jsx, Register.jsx
+Backend: main.py, errors.py, dependencies.py, auth.py (api and
+schemas), models/user.py, models/__init__.py, requirements.txt
+Frontend: AuthContext.jsx, Guards.jsx, AppRoutes.jsx, navigation.js,
+Sidebar.jsx, Dashboard.jsx, Content.jsx
 
 ## Tests passed
-Register, duplicate email, correct and wrong password, /me with and
-without login, fake token, expired token, logout, protected and guest
-routes, session after refresh, hashes in Neon
+- API: add/list/rename users, assign role, deactivate, reactivate
+- 401 when signed out, 403 for editor/viewer on admin actions
+- Own role/status change blocked (keeps an active admin)
+- Other workspace gets 404
+- Users page, viewer navigation, editor navigation, access denied
 
 ## Known issues and limits
-- No limit on repeated login attempts
-- Logout does not revoke a copied token before it expires
-- Registration reveals that an email is already registered
-- /system-status and test-record endpoints are not protected (development only)
-- Disabled-account rejection not tested
-- Other pages still use sample data
-- Production needs COOKIE_SECURE=true, DEBUG=false and same-site hosting
+- Content and upload APIs do not exist yet, so their permissions
+  are not enforced on real endpoints
+- Simultaneous admin changes not tested
+- Audit log entries not checked in Neon
+- No password change for temporary passwords
+- settings:manage has no feature yet
 
 ## Exact next action
-Send the Step 6 instruction
+Send the Step 7 instruction
 
 ## Next step
-Step 6: User management and authorization (roles)
+Step 7: Document upload and text extraction
+Use require_permission("documents:write") on upload and delete.

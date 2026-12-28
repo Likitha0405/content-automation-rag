@@ -1,20 +1,25 @@
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext'
 
 const samples = [
   { id: 1, platform: 'Instagram', status: 'Draft', text: 'New year offer announcement' },
   { id: 2, platform: 'LinkedIn', status: 'Pending approval', text: 'How our product is made' },
   { id: 3, platform: 'Facebook', status: 'Published', text: 'Customer story: first 100 days' },
 ]
-const statuses = ['All', 'Draft', 'Pending approval', 'Published']
 
 export default function Content() {
+  const { user } = useAuth()
+  const canWrite = user.permissions.includes('content:write')
   const [posts, setPosts] = useState(samples)
   const [status, setStatus] = useState('All')
   const [search, setSearch] = useState('')
   const [editingId, setEditingId] = useState(null)
 
+  const statuses = canWrite ? ['All', 'Draft', 'Pending approval', 'Published'] : ['All', 'Published']
+
   const visible = posts.filter(
     (post) =>
+      (canWrite || post.status === 'Published') &&
       (status === 'All' || post.status === status) &&
       `${post.text} ${post.platform}`.toLowerCase().includes(search.toLowerCase())
   )
@@ -27,7 +32,9 @@ export default function Content() {
     <div className="max-w-4xl space-y-6">
       <header>
         <h1 className="font-serif text-4xl">Content</h1>
-        <p className="mt-2 text-olive-dark">Sample posts. Edits are lost when you leave this page.</p>
+        <p className="mt-2 text-olive-dark">
+          Sample posts. {canWrite ? 'Edits are lost when you leave this page.' : 'You have read-only access.'}
+        </p>
       </header>
 
       <div className="flex flex-wrap gap-2">
@@ -55,7 +62,7 @@ export default function Content() {
       {visible.map((post) => (
         <article key={post.id} className="border border-line bg-paper p-5">
           <p className="text-olive-dark">{post.platform}, {post.status}</p>
-          {editingId === post.id ? (
+          {canWrite && editingId === post.id ? (
             <textarea
               aria-label="Post text"
               value={post.text}
@@ -65,9 +72,11 @@ export default function Content() {
           ) : (
             <p className="my-3 font-serif text-2xl">{post.text}</p>
           )}
-          <button onClick={() => setEditingId(editingId === post.id ? null : post.id)} className="text-orange-dark underline">
-            {editingId === post.id ? 'Done editing' : 'Edit'}
-          </button>
+          {canWrite && (
+            <button onClick={() => setEditingId(editingId === post.id ? null : post.id)} className="text-orange-dark underline">
+              {editingId === post.id ? 'Done editing' : 'Edit'}
+            </button>
+          )}
         </article>
       ))}
     </div>

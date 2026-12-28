@@ -21,3 +21,5 @@ class UserResponse(BaseModel):  # no password hash here
     email: str
     role: str
     created_at: datetime
+    is_active: bool
+    permissions: list[str]
