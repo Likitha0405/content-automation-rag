@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr = SecretStr("")
     access_token_expire_minutes: int = 30
     cookie_secure: bool = False  # must be true in production (HTTPS)
+    upload_dir: Path = BASE_DIR / "storage"
+    max_upload_mb: int = 10
 
 
 @lru_cache

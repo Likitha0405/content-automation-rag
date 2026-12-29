@@ -3,47 +3,47 @@ Date: 28-12-2026
 GitHub: https://github.com/Likitha0405/content-automation-rag (public)
 
 ## Current step
-Step 6: User management and role-based authorization (complete)
-Steps 1-5 complete.
+Step 7: Document upload and text extraction (complete)
+Steps 1-6 complete.
 
 ## Status
-- Roles: admin, editor, viewer (stored in users.role)
-- Admin: manages users in own workspace only
-- Editor and Viewer: navigation restrictions working
-- User management APIs: working
-- Users page and protected navigation: working
-- Migration 397cc747c469 applied (viewer role, audit_logs table)
+- Upload, list, details, text and delete APIs: working
+- PDF, DOCX and TXT extraction: working
+- Document model: storage_key and extracted_text added
+- Storage: local backend/storage (ignored by Git)
+- Knowledge base page: connected to the backend
+- Access: editors own documents, admins whole workspace, viewers none
 
 ## Files created
-Backend: app/core/permissions.py, app/models/audit.py,
-app/schemas/user.py, app/services/user_service.py,
-app/api/v1/users.py, scripts/test_users.py, new migration
-Frontend: src/pages/Users.jsx, src/services/userService.js
+Backend: app/services/storage.py, app/services/extractors/,
+app/services/document_service.py, app/schemas/document.py,
+app/api/v1/documents.py, scripts/test_extraction.py,
+scripts/test_documents.py, new migration
+Frontend: src/services/documentService.js
 
 ## Files modified
-Backend: main.py, errors.py, dependencies.py, auth.py (api and
-schemas), models/user.py, models/__init__.py, requirements.txt
-Frontend: AuthContext.jsx, Guards.jsx, AppRoutes.jsx, navigation.js,
-Sidebar.jsx, Dashboard.jsx, Content.jsx
+Backend: models/document.py, config.py, permissions.py, main.py,
+.gitignore, .env.example, requirements.txt
+Frontend: pages/Knowledge.jsx
+
+## Packages added
+pymupdf, python-docx, python-multipart
 
 ## Tests passed
-- API: add/list/rename users, assign role, deactivate, reactivate
-- 401 when signed out, 403 for editor/viewer on admin actions
-- Own role/status change blocked (keeps an active admin)
-- Other workspace gets 404
-- Users page, viewer navigation, editor navigation, access denied
+- Extraction of 3 sample files; blank, damaged and empty files rejected
+- 24 API checks (validation, ownership, roles, delete, cleanup)
+- Knowledge base page tests (confirmed by me)
 
 ## Known issues and limits
-- Content and upload APIs do not exist yet, so their permissions
-  are not enforced on real endpoints
-- Simultaneous admin changes not tested
-- Audit log entries not checked in Neon
-- No password change for temporary passwords
-- settings:manage has no feature yet
+- Processing is synchronous; a server crash could leave "processing"
+- No OCR for scanned PDFs, no virus scanning
+- 10 MB limit is set separately in backend and frontend
+- Local files may be lost on hosts without permanent disks
+- PyMuPDF is AGPL licensed
 
 ## Exact next action
-Send the Step 7 instruction
+Keep at least one Completed sample document, then send Step 8
 
 ## Next step
-Step 7: Document upload and text extraction
-Use require_permission("documents:write") on upload and delete.
+Step 8: Text chunking, embeddings and vector database
+PDF page breaks are stored as \f in extracted_text.

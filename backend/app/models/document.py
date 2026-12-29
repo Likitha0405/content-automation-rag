@@ -13,17 +13,21 @@ class Document(RecordMixin, Base):
     __table_args__ = (allowed("status", "uploaded", "processing", "ready", "failed"),)
 
     team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), index=True)
-    uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    filename: Mapped[str] = mapped_column(String(255))
+    uploaded_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    filename: Mapped[str] = mapped_column(String(255))  # original name, for display only
+    storage_key: Mapped[str | None] = mapped_column(String(100), unique=True)
     file_type: Mapped[str] = mapped_column(String(10))
     size_bytes: Mapped[int]
     status: Mapped[str] = mapped_column(String(20), default="uploaded")
     error_message: Mapped[str | None] = mapped_column(Text)
+    # deferred: the long text is loaded only when we ask for it
+    extracted_text: Mapped[str | None] = mapped_column(Text, deferred=True)
 
     chunks: Mapped[list["DocumentChunk"]] = relationship(
         back_populates="document", cascade="all, delete-orphan", passive_deletes=True
     )
-
 
 class DocumentChunk(RecordMixin, Base):
     __tablename__ = "document_chunks"

@@ -2,7 +2,7 @@ ADMIN, EDITOR, VIEWER = "admin", "editor", "viewer"
 
 VIEWER_PERMISSIONS = {"dashboard:view", "content:view_approved", "analytics:view"}
 EDITOR_PERMISSIONS = VIEWER_PERMISSIONS | {"content:write", "documents:write", "publishing:manage"}
-ADMIN_PERMISSIONS = EDITOR_PERMISSIONS | {"content:approve", "users:manage", "settings:manage"}
+ADMIN_PERMISSIONS = EDITOR_PERMISSIONS | {"content:approve", "users:manage", "settings:manage", "documents:manage_all"}
 
 ROLE_PERMISSIONS = {
     ADMIN: ADMIN_PERMISSIONS,
