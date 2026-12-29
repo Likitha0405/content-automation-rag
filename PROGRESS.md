@@ -3,48 +3,30 @@ Date: 29-12-2026
 GitHub: https://github.com/Likitha0405/content-automation-rag (public)
 
 ## Current step
-Step 8: Chunking, embeddings and vector storage (complete)
-Steps 1-7 complete.
+Step 9: RAG retrieval and semantic search (complete)
+Steps 1-8 complete.
 
 ## Status
-- Chunking: working, 800 characters with 150 overlap, PDF pages kept
-- Model: all-MiniLM-L6-v2, 384 dimensions, runs locally on CPU
-- DocumentChunk: user, character count and model name added
-- Storage: pgvector in Neon, cosine distance
-- Vector index: none (exact search is enough at this size)
-- Pipeline: upload -> extracting -> chunking -> embedding -> ready
-- Reprocessing: replaces chunks in one transaction, no duplicates
-- APIs: process, processing details, chunks
-- Knowledge base: status, chunk count, process/reprocess
+- Query embedding: all-MiniLM-L6-v2, same as documents
+- Search: pgvector cosine distance, top 5, duplicates removed
+- Filtering: distance <= 0.85, or a full keyword match
+- Access: editors own documents, admins workspace, viewers none
+- Context: numbered passages with sources, max 4000 characters
+- APIs: POST /search/semantic, POST /rag/retrieve
+- Frontend: search panel on the Knowledge base page
+
+## Evaluation (small sample set, threshold tuned on it)
+- Answerable questions: 7 of 8 found
+- Missed: "What tone should social media content use?"
+  (Brand Voice passage at distance 0.915)
+- Unanswerable questions: 4 of 5 returned nothing
+- "Does the brand sell mobile phones?" still returns passages
 
 ## Files created
-app/services/chunking_service.py, embedding_service.py,
-processing_service.py, scripts/test_embeddings.py,
-test_chunking.py, test_pipeline.py, new migration
+Backend: services/retrieval_service.py, context_service.py,
+schemas/search.py, api/v1/search.py, scripts/test_search.py,
+evaluate_retrieval.py, test_rag.py
+Frontend: components/SemanticSearch.jsx, services/searchService.js
 
 ## Files modified
-models/document.py, config.py, .env.example, document_service.py,
-schemas/document.py, api/v1/documents.py, requirements.txt,
-frontend documentService.js and pages/Knowledge.jsx
-
-## Packages added
-sentence-transformers, langchain-text-splitters
-
-## Tests passed
-- Embedding, chunk size, overlap and empty text tests
-- Pipeline script: all checks, including ownership, failure
-  handling, deletion and cleanup
-- Knowledge base shows Completed with 4 chunks (PDF, DOCX)
-
-## Known issues
-- Similarity results are uneven (some queries match weaker passages)
-- Processing is synchronous; first run is slow while the model loads
-- Embedding model mainly suits English and needs extra memory to deploy
-- After changing model or chunk settings, documents need reprocessing
-- A crashed early test run may have left test files in the database
-
-## Exact next action
-Send the Step 9 instruction
-
-## Next step
-Step 9: RAG retrieval pipeline and semantic search
+config.py, .env.example, main.py,

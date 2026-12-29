@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     chunk_size: int = 800  # characters
     chunk_overlap: int = 150
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    search_top_k: int = 5
+    search_max_distance: float = 0.85  # cosine distance, tuned on the sample documents
+    rag_max_context_chars: int = 4000
 
 
 @lru_cache
