@@ -4,13 +4,17 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.mixins import RecordMixin, allowed
+from sqlalchemy import func, select
+from sqlalchemy.orm import column_property
 
 EMBEDDING_SIZE = 384  # output size of the all-MiniLM-L6-v2 model
 
 
 class Document(RecordMixin, Base):
     __tablename__ = "documents"
-    __table_args__ = (allowed("status", "uploaded", "processing", "ready", "failed"),)
+    __table_args__ = (
+        allowed("status", "uploaded", "extracting", "chunking", "embedding", "ready", "failed"),
+    )
 
     team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), index=True)
     uploaded_by: Mapped[int | None] = mapped_column(
@@ -38,5 +42,19 @@ class DocumentChunk(RecordMixin, Base):
     page_number: Mapped[int | None]
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_SIZE))
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    char_count: Mapped[int] = mapped_column(default=0, server_default="0")
+    embedding_model: Mapped[str | None] = mapped_column(String(100))
+
+    user: Mapped["User | None"] = relationship()
 
     document: Mapped[Document] = relationship(back_populates="chunks")
+
+Document.chunk_count = column_property(
+    select(func.count(DocumentChunk.id))
+    .where(DocumentChunk.document_id == Document.id)
+    .correlate_except(DocumentChunk)
+    .scalar_subquery()
+)

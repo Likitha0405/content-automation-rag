@@ -10,8 +10,11 @@ export function uploadDocument(file, onProgress) {
   form.append('file', file)
   return api
     .post('/documents/upload', form, {
-      timeout: 120000,
+      timeout: 180000,
       onUploadProgress: (e) => onProgress(Math.round((e.loaded / (e.total || e.loaded)) * 100)),
     })
     .then((r) => r.data)
 }
+export const processDocument = (id) =>
+  api.post(`/documents/${id}/process`, null, { timeout: 180000 }).then((r) => r.data)
+export const getProcessing = (id) => api.get(`/documents/${id}/processing`).then((r) => r.data)

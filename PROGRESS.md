@@ -1,49 +1,50 @@
 # PROJECT PROGRESS REPORT
-Date: 28-12-2026
+Date: 29-12-2026
 GitHub: https://github.com/Likitha0405/content-automation-rag (public)
 
 ## Current step
-Step 7: Document upload and text extraction (complete)
-Steps 1-6 complete.
+Step 8: Chunking, embeddings and vector storage (complete)
+Steps 1-7 complete.
 
 ## Status
-- Upload, list, details, text and delete APIs: working
-- PDF, DOCX and TXT extraction: working
-- Document model: storage_key and extracted_text added
-- Storage: local backend/storage (ignored by Git)
-- Knowledge base page: connected to the backend
-- Access: editors own documents, admins whole workspace, viewers none
+- Chunking: working, 800 characters with 150 overlap, PDF pages kept
+- Model: all-MiniLM-L6-v2, 384 dimensions, runs locally on CPU
+- DocumentChunk: user, character count and model name added
+- Storage: pgvector in Neon, cosine distance
+- Vector index: none (exact search is enough at this size)
+- Pipeline: upload -> extracting -> chunking -> embedding -> ready
+- Reprocessing: replaces chunks in one transaction, no duplicates
+- APIs: process, processing details, chunks
+- Knowledge base: status, chunk count, process/reprocess
 
 ## Files created
-Backend: app/services/storage.py, app/services/extractors/,
-app/services/document_service.py, app/schemas/document.py,
-app/api/v1/documents.py, scripts/test_extraction.py,
-scripts/test_documents.py, new migration
-Frontend: src/services/documentService.js
+app/services/chunking_service.py, embedding_service.py,
+processing_service.py, scripts/test_embeddings.py,
+test_chunking.py, test_pipeline.py, new migration
 
 ## Files modified
-Backend: models/document.py, config.py, permissions.py, main.py,
-.gitignore, .env.example, requirements.txt
-Frontend: pages/Knowledge.jsx
+models/document.py, config.py, .env.example, document_service.py,
+schemas/document.py, api/v1/documents.py, requirements.txt,
+frontend documentService.js and pages/Knowledge.jsx
 
 ## Packages added
-pymupdf, python-docx, python-multipart
+sentence-transformers, langchain-text-splitters
 
 ## Tests passed
-- Extraction of 3 sample files; blank, damaged and empty files rejected
-- 24 API checks (validation, ownership, roles, delete, cleanup)
-- Knowledge base page tests (confirmed by me)
+- Embedding, chunk size, overlap and empty text tests
+- Pipeline script: all checks, including ownership, failure
+  handling, deletion and cleanup
+- Knowledge base shows Completed with 4 chunks (PDF, DOCX)
 
-## Known issues and limits
-- Processing is synchronous; a server crash could leave "processing"
-- No OCR for scanned PDFs, no virus scanning
-- 10 MB limit is set separately in backend and frontend
-- Local files may be lost on hosts without permanent disks
-- PyMuPDF is AGPL licensed
+## Known issues
+- Similarity results are uneven (some queries match weaker passages)
+- Processing is synchronous; first run is slow while the model loads
+- Embedding model mainly suits English and needs extra memory to deploy
+- After changing model or chunk settings, documents need reprocessing
+- A crashed early test run may have left test files in the database
 
 ## Exact next action
-Keep at least one Completed sample document, then send Step 8
+Send the Step 9 instruction
 
 ## Next step
-Step 8: Text chunking, embeddings and vector database
-PDF page breaks are stored as \f in extracted_text.
+Step 9: RAG retrieval pipeline and semantic search

@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False  # must be true in production (HTTPS)
     upload_dir: Path = BASE_DIR / "storage"
     max_upload_mb: int = 10
+    chunk_size: int = 800  # characters
+    chunk_overlap: int = 150
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 @lru_cache

@@ -9,6 +9,11 @@ from app.core.database import get_db
 from app.models import User
 from app.schemas.document import DocumentDetail, DocumentList, DocumentOut, DocumentText
 from app.services import document_service
+from sqlalchemy import select
+
+from app.models import DocumentChunk
+from app.schemas.document import ChunkList, ProcessingInfo
+from app.services.processing_service import process_document
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 writer = require_permission("documents:write")
@@ -52,3 +57,35 @@ def read_text(document_id: int = DocumentId, actor: User = Depends(writer),
 def delete(document_id: int = DocumentId, actor: User = Depends(writer),
            db: Session = Depends(get_db)):
     document_service.delete_document(db, actor, document_id)
+
+def processing_info(db: Session, document) -> dict:
+    model = db.scalar(select(DocumentChunk.embedding_model)
+                      .where(DocumentChunk.document_id == document.id).limit(1))
+    return {"id": document.id, "status": document.status, "chunk_count": document.chunk_count,
+            "embedding_model": model, "error_message": document.error_message,
+            "updated_at": document.updated_at}
+
+
+@router.post("/{document_id}/process", response_model=ProcessingInfo)
+def process(document_id: int = DocumentId, actor: User = Depends(writer),
+            db: Session = Depends(get_db)):
+    document = document_service.get_document(db, actor, document_id)  # ownership check
+    process_document(db, document)
+    return processing_info(db, document)
+
+
+@router.get("/{document_id}/processing", response_model=ProcessingInfo)
+def processing(document_id: int = DocumentId, actor: User = Depends(writer),
+               db: Session = Depends(get_db)):
+    return processing_info(db, document_service.get_document(db, actor, document_id))
+
+
+@router.get("/{document_id}/chunks", response_model=ChunkList)
+def chunks(document_id: int = DocumentId, page: int = Query(1, ge=1, le=10000),
+           page_size: int = Query(10, ge=1, le=50), actor: User = Depends(writer),
+           db: Session = Depends(get_db)):
+    document = document_service.get_document(db, actor, document_id)
+    items = db.scalars(select(DocumentChunk).where(DocumentChunk.document_id == document.id)
+                       .order_by(DocumentChunk.chunk_index)
+                       .offset((page - 1) * page_size).limit(page_size)).all()
+    return {"items": items, "total": document.chunk_count, "page": page, "page_size": page_size}

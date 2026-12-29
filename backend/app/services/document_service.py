@@ -9,7 +9,7 @@ from app.core.config import get_settings
 from app.core.errors import ServiceError
 from app.core.permissions import has_permission
 from app.models import Document, User
-from app.services.extractors import ExtractionError, extract_text
+from app.services.processing_service import process_document
 from app.services.storage import storage
 
 logger = logging.getLogger("app.documents")
@@ -55,23 +55,13 @@ def validate(filename: str, mime: str | None, data: bytes) -> tuple[str, str]:
     return name, file_type
 
 
-def process(db: Session, document: Document, data: bytes) -> None:
-    """Extract the text. This can move to a background job later."""
-    try:
-        document.extracted_text = extract_text(data, document.file_type)
-        document.status, document.error_message = "ready", None
-    except ExtractionError as error:
-        document.status, document.error_message = "failed", str(error)
-    db.commit()
-
-
 def upload(db: Session, actor: User, filename: str, mime: str | None, data: bytes) -> Document:
     name, file_type = validate(filename, mime, data)
     key = storage.save(data, file_type)
     try:
         document = Document(
             team_id=actor.team_id, uploaded_by=actor.id, filename=name, storage_key=key,
-            file_type=file_type, size_bytes=len(data), status="processing",
+            file_type=file_type, size_bytes=len(data), status="extracting",
         )
         db.add(document)
         db.commit()
@@ -79,7 +69,7 @@ def upload(db: Session, actor: User, filename: str, mime: str | None, data: byte
         db.rollback()
         storage.delete(key)  # do not leave an orphaned file
         raise
-    process(db, document, data)
+    process_document(db, document)
     db.refresh(document)
     return document
 
