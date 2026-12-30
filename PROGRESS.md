@@ -1,32 +1,40 @@
 # PROJECT PROGRESS REPORT
-Date: 29-12-2026
-GitHub: https://github.com/Likitha0405/content-automation-rag (public)
+Date: 30-12-2026
 
 ## Current step
-Step 9: RAG retrieval and semantic search (complete)
-Steps 1-8 complete.
+Step 10: Gemini LLM integration (complete). Steps 1-9 complete.
 
-## Status
-- Query embedding: all-MiniLM-L6-v2, same as documents
-- Search: pgvector cosine distance, top 5, duplicates removed
-- Filtering: distance <= 0.85, or a full keyword match
-- Access: editors own documents, admins workspace, viewers none
-- Context: numbered passages with sources, max 4000 characters
-- APIs: POST /search/semantic, POST /rag/retrieve
-- Frontend: search panel on the Knowledge base page
-
-## Evaluation (small sample set, threshold tuned on it)
-- Answerable questions: 7 of 8 found
-- Missed: "What tone should social media content use?"
-  (Brand Voice passage at distance 0.915)
-- Unanswerable questions: 4 of 5 returned nothing
-- "Does the brand sell mobile phones?" still returns passages
+## Features
+Gemini answers from retrieved passages with sources; retry and
+fallback model; Ask your knowledge base panel
+Model: gemini-3.5-flash-lite, fallback gemini-3.8-flash
 
 ## Files created
-Backend: services/retrieval_service.py, context_service.py,
-schemas/search.py, api/v1/search.py, scripts/test_search.py,
-evaluate_retrieval.py, test_rag.py
-Frontend: components/SemanticSearch.jsx, services/searchService.js
+Backend: services/gemini_service.py, prompts.py, chat_service.py,
+schemas/ai.py, api/v1/ai.py, scripts/test_gemini.py,
+test_gemini_service.py, test_chat.py, evaluate_chat.py
+Frontend: components/AskKnowledge.jsx, services/aiService.js
 
 ## Files modified
-config.py, .env.example, main.py,
+config.py, .env, .env.example, main.py, requirements.txt, Knowledge.jsx
+
+## Dependency
+google-genai
+
+## API
+POST /api/v1/ai/chat (admin and editor)
+
+## Tests
+- 9 simulated error checks and a live injection check: passed
+- 8 API checks (access, validation, sources): passed
+- 8 Nivara questions: all answered; Gemini verified
+- Chat panel working in the browser (confirmed by me)
+
+## Known issues
+- Free tier can be busy or rate limited
+- Cannot reliably say what a document is missing
+- Each question is independent; chat history is not saved
+- Free-tier content may be used by Google: fictional data only
+
+## Next step
+Step 11: Platform-specific content generation

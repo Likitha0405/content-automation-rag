@@ -39,6 +39,12 @@ class Settings(BaseSettings):
     search_top_k: int = 5
     search_max_distance: float = 0.85  # cosine distance, tuned on the sample documents
     rag_max_context_chars: int = 4000
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_fallback_model: str = "gemini-3.8-flash"
+    gemini_temperature: float | None = None  # None uses the model's default
+    gemini_thinking_level: str = "low"
+    gemini_max_output_tokens: int = 2048
+    gemini_timeout_seconds: int = 25
 
 
 @lru_cache

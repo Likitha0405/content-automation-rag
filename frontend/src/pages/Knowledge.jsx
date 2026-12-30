@@ -4,6 +4,7 @@ import Modal from '../components/ui/Modal'
 import { listDocuments, getDocumentText, deleteDocument, uploadDocument, processDocument, getProcessing } from '../services/documentService'
 import { errorMessage } from '../utils/errors'
 import SemanticSearch from '../components/SemanticSearch'
+import AskKnowledge from '../components/AskKnowledge'
 
 const MAX_MB = 10
 const labels = { uploaded: 'Uploaded', extracting: 'Extracting', chunking: 'Chunking', embedding: 'Embedding', ready: 'Completed', failed: 'Failed' }
@@ -104,6 +105,7 @@ export default function Knowledge() {
       <header>
         <h1 className="font-serif text-4xl">Knowledge base</h1>
         <p className="mt-2 text-olive-dark">The documents your posts will be written from.</p>
+        <AskKnowledge />
         <SemanticSearch />
       </header>
 
