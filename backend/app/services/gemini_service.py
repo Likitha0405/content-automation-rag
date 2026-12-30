@@ -41,13 +41,15 @@ def get_client() -> genai.Client:
     return genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout_ms))
 
 
-def _config(system_instruction: str) -> types.GenerateContentConfig:
+def _config(system_instruction: str, schema=None, max_tokens=None) -> types.GenerateContentConfig:
     settings = get_settings()
     return types.GenerateContentConfig(
         system_instruction=system_instruction,
         temperature=settings.gemini_temperature,
-        max_output_tokens=settings.gemini_max_output_tokens,
+        max_output_tokens=max_tokens or settings.gemini_max_output_tokens,
         thinking_config=types.ThinkingConfig(thinking_level=settings.gemini_thinking_level),
+        response_mime_type="application/json" if schema else None,
+        response_schema=schema,
     )
 
 
@@ -61,7 +63,7 @@ def _read_answer(response) -> str:
     return text
 
 
-def generate(system_instruction: str, prompt: str) -> str:
+def generate(system_instruction: str, prompt: str, schema=None, max_tokens=None) -> str:
     """Return Gemini's answer, or raise ServiceError. Never makes up a reply.
 
     We never pass Google's 401/403 on to the browser, because our frontend
@@ -76,7 +78,7 @@ def generate(system_instruction: str, prompt: str) -> str:
         for attempt in range(1, ATTEMPTS_PER_MODEL + 1):
             try:
                 response = client.models.generate_content(
-                    model=model, contents=prompt, config=_config(system_instruction)
+                    model=model, contents=prompt, config=_config(system_instruction, schema, max_tokens)
                 )
                 return _read_answer(response)
             except errors.APIError as error:

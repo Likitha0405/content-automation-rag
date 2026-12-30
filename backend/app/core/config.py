@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     gemini_thinking_level: str = "low"
     gemini_max_output_tokens: int = 2048
     gemini_timeout_seconds: int = 25
+    x_char_limit: int = 280  # above 280 needs X Premium
 
 
 @lru_cache

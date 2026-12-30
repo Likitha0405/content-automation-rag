@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import system
-from app.api.v1 import auth, health, status, test_records, users, documents, search, ai
+from app.api.v1 import auth, health, status, test_records, users, documents, search, ai, content
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers, unexpected_error_handler
 
@@ -52,3 +52,4 @@ app.include_router(users.router, prefix=settings.api_v1_prefix)
 app.include_router(documents.router, prefix=settings.api_v1_prefix)
 app.include_router(search.router, prefix=settings.api_v1_prefix)
 app.include_router(ai.router, prefix=settings.api_v1_prefix)
+app.include_router(content.router, prefix=settings.api_v1_prefix)
