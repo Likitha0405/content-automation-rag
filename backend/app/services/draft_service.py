@@ -41,6 +41,7 @@ def save_draft(db: Session, actor: User, data) -> dict:
         objective=data.objective, audience=data.audience, headline=data.headline,
         body=data.content.strip(), hashtags=" ".join(tags), call_to_action=data.call_to_action,
         sources=_verified_sources(db, actor, data.source_chunk_ids), status="draft",
+        original_body=data.original_content.strip() or data.content.strip(),
     )
     db.add(draft)
     db.commit()

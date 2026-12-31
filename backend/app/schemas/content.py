@@ -66,6 +66,7 @@ class DraftCreate(BaseModel):
     hashtags: list[str] = Field(default_factory=list, max_length=10)
     call_to_action: str = Field("", max_length=500)
     source_chunk_ids: list[int] = Field(min_length=1, max_length=10)
+    original_content: str = Field("", max_length=6000)
 
 
 class DraftOut(BaseModel):
@@ -84,3 +85,46 @@ class DraftOut(BaseModel):
 class DraftList(BaseModel):
     items: list[DraftOut]
     total: int
+
+class ContentUpdate(BaseModel):
+    title: str = Field("", max_length=200)
+    content: str = Field(min_length=1, max_length=6000)
+    hashtags: list[str] = Field(default_factory=list, max_length=10)
+    call_to_action: str = Field("", max_length=500)
+
+
+class Rejection(BaseModel):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class ContentOut(BaseModel):
+    id: int
+    platform: str
+    content_type: str
+    objective: str | None
+    audience: str | None
+    tone: str
+    topic: str
+    title: str
+    content: str
+    original_content: str | None
+    hashtags: list[str]
+    call_to_action: str
+    status: str
+    sources: list[dict]
+    author: str
+    reviewer: str
+    reviewed_at: datetime | None
+    rejection_reason: str | None
+    created_at: datetime
+    updated_at: datetime
+    actions: list[str]
+    character_limit: int
+
+
+class ContentList(BaseModel):
+    items: list[ContentOut]
+    total: int
+    page: int
+    page_size: int
+    counts: dict[str, int]

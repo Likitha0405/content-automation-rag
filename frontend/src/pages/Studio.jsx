@@ -96,6 +96,7 @@ export default function Studio() {
         headline: item.headline, content: item.content, call_to_action: item.call_to_action,
         hashtags: item.hashtags.split(/\s+/).filter(Boolean),
         source_chunk_ids: result.sources.map((source) => source.chunk_id),
+        original_content: result.generated_content[index].content,
       })
       setItems(items.map((other, i) => (i === index ? { ...other, saved: true } : other)))
       setMessage('Saved as a draft. Nothing has been published.')

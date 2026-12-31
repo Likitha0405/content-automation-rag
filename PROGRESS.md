@@ -1,47 +1,48 @@
 # PROJECT PROGRESS REPORT
-Date: 30-12-2026
+Date: 31-12-2026
 GitHub: https://github.com/Likitha0405/content-automation-rag (public)
 
 ## Current step
-Step 11: Platform-specific content generation (complete)
-Steps 1-10 complete.
+Step 12: Content management, editing and approval (complete)
+Steps 1-11 complete.
 
 ## Features
-Instagram, Facebook, LinkedIn and X; 1-3 versions; RAG grounding;
-sources; number warnings; editing, copy, save as draft
+Content list with counts, search, filters and pagination; editing with
+preview; original AI text comparison; submit, approve, reject, archive,
+delete
 
 ## Files created
-core/platforms.py, services/content_prompts.py, content_service.py,
-draft_service.py, schemas/content.py, api/v1/content.py, one migration,
-scripts test_platforms.py, test_generate.py, test_drafts.py,
-evaluate_content.py, frontend services/contentService.js
+services/content_workflow.py, scripts/test_workflow.py, one migration,
+frontend utils/posts.js, components/PostPreview.jsx, ContentEditor.jsx
 
 ## Files modified
-config.py, .env, .env.example, gemini_service.py, models/content.py,
-main.py, pages/Studio.jsx
+models/content.py, schemas/content.py, draft_service.py,
+api/v1/content.py, Studio.jsx, Content.jsx, contentService.js
 
 ## Dependencies: none new
 
 ## API
-POST /api/v1/content/generate
-POST and GET /api/v1/content/drafts
+GET /content, GET/PUT/DELETE /content/{id},
+POST /content/{id}/submit, approve, reject, archive
 
 ## Database
-generated_content: added objective, audience, headline
+Added original_body, reviewed_by, reviewed_at, rejection_reason;
+added "archived" status
 
 ## Tests
-- Access, variations and draft ownership scripts: passed
-- Six platform cases with real Gemini: generated within limits
-- Cases 2 and 6 improved after prompt rules
-- Studio page working (confirmed by me)
-- Gemini content generation: verified
+- 24 workflow and permission checks: passed
+- Admin edit and approval in the browser: confirmed
+- Viewer role in the browser: confirmed
+- Editor browser check: not separately reported
 
 ## Known issues
-- Number warnings do not catch unsupported wording
-- A call-to-action may repeat the post's closing line
-- X limit is 500 locally; real posting over 280 needs X Premium
-- Rate limit resets when the server restarts
-- Drafts cannot be reopened for editing yet (Step 12)
+- Unsaved-changes warning does not cover sidebar links
+- Admins can approve their own posts
+- Dashboard, Calendar, Analytics and Insights still use sample data
+- Extra test accounts exist in separate workspaces
+
+## Content management and approval: working
 
 ## Next step
-Step 12: Content management, editing and approval
+Step 13: Social media publishing and scheduling
+Only "approved" content may be published.
